@@ -1,0 +1,143 @@
+import 'dart:io';
+
+void main() {
+  List<Map<String, dynamic>> productos = [];
+  bool salir = false;
+
+  while (!salir) {
+    print('\n====== MENÚ PRINCIPAL ======');
+    print('1. Agregar producto');
+    print('2. Listar productos');
+    print('3. Actualizar producto');
+    print('4. Eliminar producto');
+    print('5. Salir');
+    stdout.write('Seleccione una opción: ');
+
+    String? opcion = stdin.readLineSync();
+
+    switch (opcion) {
+      case '1':
+        agregarProducto(productos);
+        break;
+      case '2':
+        listarProductos(productos);
+        break;
+      case '3':
+        actualizarProducto(productos);
+        break;
+      case '4':
+        eliminarProducto(productos);
+        break;
+      case '5':
+        print('Saliendo del programa...');
+        salir = true;
+        break;
+      default:
+        print('Opción no válida. Intente de nuevo.');
+    }
+  }
+}
+
+// ======= FUNCIONES =======
+
+void agregarProducto(List<Map<String, dynamic>> productos) {
+  stdout.write('Ingrese el nombre del producto: ');
+  String? nombre = stdin.readLineSync();
+
+  stdout.write('Ingrese el precio del producto: ');
+  double? precio = double.tryParse(stdin.readLineSync() ?? '');
+
+  stdout.write('Ingrese la cantidad disponible: ');
+  int? cantidad = int.tryParse(stdin.readLineSync() ?? '');
+
+  if (nombre == null || nombre.isEmpty || precio == null || cantidad == null) {
+    print('Datos inválidos. No se agregó el producto.');
+    return;
+  }
+
+  productos.add({
+    'nombre': nombre,
+    'precio': precio,
+    'cantidad': cantidad,
+  });
+
+  print('Producto agregado correctamente.');
+}
+
+void listarProductos(List<Map<String, dynamic>> productos) {
+  if (productos.isEmpty) {
+    print('No hay productos en el catálogo.');
+    return;
+  }
+
+  print('\n====== LISTA DE PRODUCTOS ======');
+  for (int i = 0; i < productos.length; i++) {
+    final producto = productos[i];
+    print(
+        '${i + 1}. ${producto['nombre']} | Precio: \$${producto['precio']} | Cantidad: ${producto['cantidad']}');
+  }
+}
+
+void actualizarProducto(List<Map<String, dynamic>> productos) {
+  if (productos.isEmpty) {
+    print('No hay productos para actualizar.');
+    return;
+  }
+
+  listarProductos(productos);
+  stdout.write('Ingrese el número del producto a actualizar: ');
+  int? indice = int.tryParse(stdin.readLineSync() ?? '');
+
+  if (indice == null || indice < 1 || indice > productos.length) {
+    print('Número inválido.');
+    return;
+  }
+
+  Map<String, dynamic> producto = productos[indice - 1];
+
+  stdout.write('Nuevo nombre (${producto['nombre']}): ');
+  String? nuevoNombre = stdin.readLineSync();
+
+  stdout.write('Nuevo precio (${producto['precio']}): ');
+  String? precioStr = stdin.readLineSync();
+  double? nuevoPrecio = precioStr!.isEmpty
+      ? producto['precio']
+      : double.tryParse(precioStr);
+
+  stdout.write('Nueva cantidad (${producto['cantidad']}): ');
+  String? cantidadStr = stdin.readLineSync();
+  int? nuevaCantidad = cantidadStr!.isEmpty
+      ? producto['cantidad']
+      : int.tryParse(cantidadStr);
+
+  if (nuevoNombre != null && nuevoNombre.isNotEmpty) {
+    producto['nombre'] = nuevoNombre;
+  }
+  if (nuevoPrecio != null) {
+    producto['precio'] = nuevoPrecio;
+  }
+  if (nuevaCantidad != null) {
+    producto['cantidad'] = nuevaCantidad;
+  }
+
+  print('Producto actualizado correctamente.');
+}
+
+void eliminarProducto(List<Map<String, dynamic>> productos) {
+  if (productos.isEmpty) {
+    print('No hay productos para eliminar.');
+    return;
+  }
+
+  listarProductos(productos);
+  stdout.write('Ingrese el número del producto a eliminar: ');
+  int? indice = int.tryParse(stdin.readLineSync() ?? '');
+
+  if (indice == null || indice < 1 || indice > productos.length) {
+    print('Número inválido.');
+    return;
+  }
+
+  productos.removeAt(indice - 1);
+  print('Producto eliminado correctamente.');
+}
